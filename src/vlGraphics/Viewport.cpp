@@ -109,13 +109,16 @@ void Viewport::activate() const
     GLboolean depth_write_mask = 0;
     glGetBooleanv( GL_DEPTH_WRITEMASK, &depth_write_mask );
 
-    GLboolean stencil_write_mask = 0;
-    glGetBooleanv( GL_STENCIL_WRITEMASK, &stencil_write_mask );
+    GLint stencil_write_mask = 0;
+    glGetIntegerv( GL_STENCIL_WRITEMASK, &stencil_write_mask );
+    GLint stencil_back_write_mask = 0;
+    if ( Has_GL_Version_2_0 )
+      glGetIntegerv( GL_STENCIL_BACK_WRITEMASK, &stencil_back_write_mask );
 
     // make sure we clear everything
     glColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
     glDepthMask( GL_TRUE );
-    glStencilMask( GL_TRUE );
+    glStencilMask( ~(unsigned int)0 );
 
     // enable scissor
     if ( mScissorEnabled )
@@ -144,6 +147,8 @@ void Viewport::activate() const
     glColorMask( color_write_mask[0], color_write_mask[1], color_write_mask[2], color_write_mask[3] );
     glDepthMask( depth_write_mask );
     glStencilMask( stencil_write_mask );
+    if ( Has_GL_Version_2_0 )
+      glStencilMaskSeparate( GL_BACK, stencil_back_write_mask );
 
     VL_CHECK_OGL()
   }
